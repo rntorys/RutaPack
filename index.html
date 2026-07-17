@@ -3,139 +3,108 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Maleta Lista</title>
+    <title>RutaPack</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
     <div class="app-shell">
       <header class="top-panel">
         <div class="title-row">
           <div>
             <p class="eyebrow">Organizador de viaje</p>
-            <h1>Maleta Lista</h1>
+            <h1>RutaPack</h1>
           </div>
-          <button class="icon-button" id="reset-trip" type="button" title="Reiniciar conteos">R</button>
+          <button class="icon-button" id="reset-status" type="button" title="Limpiar estados" aria-label="Limpiar estados">
+            <img src="./icon.svg" alt="" />
+          </button>
         </div>
-
-        <section class="trip-card" aria-label="Configuracion de la maleta">
-          <label class="field">
-            <span>Maleta</span>
-            <input id="trip-name" type="text" autocomplete="off" />
-          </label>
-
-          <div class="trip-actions">
-            <button class="primary-button" id="save-trip" type="button">Guardar</button>
-            <button class="secondary-button" id="new-trip" type="button">Nueva</button>
-          </div>
-
-          <label class="field">
-            <span>Maletas guardadas</span>
-            <select id="saved-trips"></select>
-          </label>
-        </section>
 
         <section class="summary-grid" aria-label="Resumen de la maleta">
           <article>
-            <span id="summary-packed">0</span>
-            <p>Llevas</p>
+            <span id="summary-total">0</span>
+            <p>Total</p>
           </article>
           <article>
             <span id="summary-clean">0</span>
-            <p>Disponibles</p>
+            <p>Limpios</p>
           </article>
           <article>
             <span id="summary-dirty">0</span>
             <p>Sucios</p>
           </article>
           <article>
-            <span id="summary-missing">0</span>
-            <p>Faltan</p>
+            <span id="summary-categories">0</span>
+            <p>Categorias</p>
           </article>
         </section>
 
-        <div class="progress-wrap" aria-label="Progreso de armado">
-          <div class="progress-copy">
-            <span>Armado</span>
-            <strong id="summary-progress">0%</strong>
+        <section class="filter-bar" aria-label="Filtros de elementos">
+          <button class="filter-button is-active" type="button" data-filter="all">Todo</button>
+          <button class="filter-button" type="button" data-filter="clean">Limpios</button>
+          <button class="filter-button" type="button" data-filter="dirty">Sucios</button>
+        </section>
+
+        <button class="primary-button full create-category-button" id="show-category-form" type="button">
+          Crear categoria
+        </button>
+
+        <form class="category-form is-hidden" id="category-form">
+          <label class="field">
+            <span>Nombre de categoria</span>
+            <input id="category-name" type="text" autocomplete="off" placeholder="Poleras, cables, botiquin..." />
+          </label>
+          <div class="recommendation-panel">
+            <p>Nombres recomendados</p>
+            <div class="recommendations" id="recommendations" aria-label="Categorias recomendadas"></div>
           </div>
-          <div class="progress-track">
-            <div id="progress-bar"></div>
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Crear</button>
+            <button class="secondary-button" id="cancel-category" type="button">Cancelar</button>
           </div>
-        </div>
+        </form>
       </header>
 
       <main>
-        <section class="quick-add" aria-label="Agregar item">
-          <div class="section-heading">
-            <h2>Agregar</h2>
-            <button class="ghost-button" id="toggle-add" type="button">Ocultar</button>
-          </div>
-          <form id="add-form" class="add-form">
-            <label class="field">
-              <span>Nombre</span>
-              <input id="item-name" type="text" placeholder="Cargador, jockey, remedios..." required />
-            </label>
-            <div class="form-grid">
-              <label class="field">
-                <span>Categoria</span>
-                <select id="item-category"></select>
-              </label>
-              <label class="field">
-                <span>Cantidad</span>
-                <input id="item-planned" type="number" min="1" max="99" value="1" inputmode="numeric" />
-              </label>
-            </div>
-            <label class="check-row">
-              <input id="item-essential" type="checkbox" />
-              <span>Marcar como importante</span>
-            </label>
-            <button class="primary-button full" type="submit">Agregar a la maleta</button>
-          </form>
-        </section>
-
-        <section class="toolbar" aria-label="Filtros">
-          <button class="filter-button is-active" type="button" data-filter="all">Todo</button>
-          <button class="filter-button" type="button" data-filter="missing">Falta</button>
-          <button class="filter-button" type="button" data-filter="dirty">Sucio</button>
-          <button class="filter-button" type="button" data-filter="essential">Importante</button>
-        </section>
-
         <section id="category-list" class="category-list" aria-live="polite"></section>
       </main>
     </div>
 
     <template id="category-template">
       <section class="category-block">
-        <button class="category-header" type="button">
-          <span class="category-name"></span>
+        <div class="category-header">
+          <input class="category-name-input" type="text" aria-label="Nombre de categoria" />
           <span class="category-count"></span>
-        </button>
+          <button class="icon-button add-item" type="button" title="Agregar elemento">+</button>
+          <button class="small-danger remove-category" type="button" title="Eliminar categoria">x</button>
+        </div>
+        <form class="item-form is-hidden">
+          <label class="field">
+            <span>Descripcion del elemento</span>
+            <input class="item-description-input" type="text" placeholder="Negra manga larga, cargador USB-C..." />
+          </label>
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Agregar</button>
+            <button class="secondary-button cancel-item" type="button">Cancelar</button>
+          </div>
+        </form>
         <div class="items"></div>
       </section>
     </template>
 
     <template id="item-template">
       <article class="item-card">
-        <div class="item-main">
-          <div>
-            <div class="item-title-row">
-              <h3 class="item-title"></h3>
-              <span class="essential-pill">Importante</span>
-            </div>
-            <p class="item-stats"></p>
-          </div>
-          <button class="small-danger remove-item" type="button" title="Eliminar">x</button>
-        </div>
-        <div class="meter">
-          <div class="meter-fill"></div>
-        </div>
-        <div class="stepper-grid">
-          <button class="stepper planned-minus" type="button">Plan -</button>
-          <button class="stepper planned-plus" type="button">Plan +</button>
-          <button class="stepper packed-minus" type="button">Llevo -</button>
-          <button class="stepper packed-plus" type="button">Llevo +</button>
-          <button class="stepper dirty-plus" type="button">Sucio</button>
-          <button class="stepper restore-clean" type="button">Reponer</button>
+        <button class="drag-handle" type="button" title="Arrastrar para ordenar" aria-label="Arrastrar para ordenar">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <input class="inline-item-input" type="text" aria-label="Descripcion del elemento" />
+        <div class="item-actions">
+          <button class="item-action duplicate-item" type="button" title="Duplicar elemento">+</button>
+          <button class="dirty-toggle" type="button">Sucio</button>
+          <button class="item-action remove-item" type="button" title="Eliminar elemento">-</button>
         </div>
       </article>
     </template>
