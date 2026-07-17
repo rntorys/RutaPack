@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maleta Lista</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-panel">
+        <div class="title-row">
+          <div>
+            <p class="eyebrow">Organizador de viaje</p>
+            <h1>Maleta Lista</h1>
+          </div>
+          <button class="icon-button" id="reset-trip" type="button" title="Reiniciar conteos">R</button>
+        </div>
+
+        <section class="trip-card" aria-label="Configuracion de la maleta">
+          <label class="field">
+            <span>Maleta</span>
+            <input id="trip-name" type="text" autocomplete="off" />
+          </label>
+
+          <div class="trip-actions">
+            <button class="primary-button" id="save-trip" type="button">Guardar</button>
+            <button class="secondary-button" id="new-trip" type="button">Nueva</button>
+          </div>
+
+          <label class="field">
+            <span>Maletas guardadas</span>
+            <select id="saved-trips"></select>
+          </label>
+        </section>
+
+        <section class="summary-grid" aria-label="Resumen de la maleta">
+          <article>
+            <span id="summary-packed">0</span>
+            <p>Llevas</p>
+          </article>
+          <article>
+            <span id="summary-clean">0</span>
+            <p>Disponibles</p>
+          </article>
+          <article>
+            <span id="summary-dirty">0</span>
+            <p>Sucios</p>
+          </article>
+          <article>
+            <span id="summary-missing">0</span>
+            <p>Faltan</p>
+          </article>
+        </section>
+
+        <div class="progress-wrap" aria-label="Progreso de armado">
+          <div class="progress-copy">
+            <span>Armado</span>
+            <strong id="summary-progress">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="progress-bar"></div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="quick-add" aria-label="Agregar item">
+          <div class="section-heading">
+            <h2>Agregar</h2>
+            <button class="ghost-button" id="toggle-add" type="button">Ocultar</button>
+          </div>
+          <form id="add-form" class="add-form">
+            <label class="field">
+              <span>Nombre</span>
+              <input id="item-name" type="text" placeholder="Cargador, jockey, remedios..." required />
+            </label>
+            <div class="form-grid">
+              <label class="field">
+                <span>Categoria</span>
+                <select id="item-category"></select>
+              </label>
+              <label class="field">
+                <span>Cantidad</span>
+                <input id="item-planned" type="number" min="1" max="99" value="1" inputmode="numeric" />
+              </label>
+            </div>
+            <label class="check-row">
+              <input id="item-essential" type="checkbox" />
+              <span>Marcar como importante</span>
+            </label>
+            <button class="primary-button full" type="submit">Agregar a la maleta</button>
+          </form>
+        </section>
+
+        <section class="toolbar" aria-label="Filtros">
+          <button class="filter-button is-active" type="button" data-filter="all">Todo</button>
+          <button class="filter-button" type="button" data-filter="missing">Falta</button>
+          <button class="filter-button" type="button" data-filter="dirty">Sucio</button>
+          <button class="filter-button" type="button" data-filter="essential">Importante</button>
+        </section>
+
+        <section id="category-list" class="category-list" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <template id="category-template">
+      <section class="category-block">
+        <button class="category-header" type="button">
+          <span class="category-name"></span>
+          <span class="category-count"></span>
+        </button>
+        <div class="items"></div>
+      </section>
+    </template>
+
+    <template id="item-template">
+      <article class="item-card">
+        <div class="item-main">
+          <div>
+            <div class="item-title-row">
+              <h3 class="item-title"></h3>
+              <span class="essential-pill">Importante</span>
+            </div>
+            <p class="item-stats"></p>
+          </div>
+          <button class="small-danger remove-item" type="button" title="Eliminar">x</button>
+        </div>
+        <div class="meter">
+          <div class="meter-fill"></div>
+        </div>
+        <div class="stepper-grid">
+          <button class="stepper planned-minus" type="button">Plan -</button>
+          <button class="stepper planned-plus" type="button">Plan +</button>
+          <button class="stepper packed-minus" type="button">Llevo -</button>
+          <button class="stepper packed-plus" type="button">Llevo +</button>
+          <button class="stepper dirty-plus" type="button">Sucio</button>
+          <button class="stepper restore-clean" type="button">Reponer</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
